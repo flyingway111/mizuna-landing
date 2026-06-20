@@ -1,0 +1,327 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #F8F4EF;
+  --card: #EDE8E0;
+  --text: #1A1714;
+  --accent: #C4956A;
+  --accent-light: #D4A57A;
+  --accent-glow: rgba(196, 149, 106, 0.3);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    background-color: #F8F4EF;
+    color: #1A1714;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Font families */
+.font-cormorant {
+  font-family: var(--font-cormorant), serif;
+}
+
+.font-dm-sans {
+  font-family: var(--font-dm-sans), sans-serif;
+}
+
+/* ===== SAKURA ROTATION ===== */
+@keyframes sakura-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.sakura-slow {
+  animation: sakura-spin 8s ease-in-out infinite;
+}
+
+.sakura-fast {
+  animation: sakura-spin 1s ease-in-out infinite;
+}
+
+/* ===== FLOATING SAKURA PETALS ===== */
+@keyframes petal-fall-1 {
+  0% {
+    transform: translate(0, -20px) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% {
+    transform: translate(80px, 100vh) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-fall-2 {
+  0% {
+    transform: translate(0, -20px) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.5; }
+  90% { opacity: 0.5; }
+  100% {
+    transform: translate(-60px, 100vh) rotate(-150deg);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-fall-3 {
+  0% {
+    transform: translate(0, -20px) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.55; }
+  90% { opacity: 0.55; }
+  100% {
+    transform: translate(40px, 100vh) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-fall-4 {
+  0% {
+    transform: translate(0, -20px) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.4; }
+  90% { opacity: 0.4; }
+  100% {
+    transform: translate(-30px, 100vh) rotate(-200deg);
+    opacity: 0;
+  }
+}
+
+.petal-1 { animation: petal-fall-1 12s ease-in-out infinite; animation-delay: 0s; }
+.petal-2 { animation: petal-fall-2 14s ease-in-out infinite; animation-delay: 2s; }
+.petal-3 { animation: petal-fall-3 11s ease-in-out infinite; animation-delay: 5s; }
+.petal-4 { animation: petal-fall-4 15s ease-in-out infinite; animation-delay: 8s; }
+.petal-5 { animation: petal-fall-1 13s ease-in-out infinite; animation-delay: 1s; }
+.petal-6 { animation: petal-fall-3 16s ease-in-out infinite; animation-delay: 4s; }
+.petal-7 { animation: petal-fall-2 10s ease-in-out infinite; animation-delay: 7s; }
+
+/* ===== KATANA SLASH ANIMATION ===== */
+@keyframes slash-sweep {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+  }
+  70% {
+    clip-path: inset(0 0% 0 0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0% 0 0);
+    opacity: 0;
+  }
+}
+
+.slash-line-animate {
+  animation: slash-sweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  height: 3px !important;
+  box-shadow: 0 0 20px rgba(196, 149, 106, 0.8), 0 0 40px rgba(196, 149, 106, 0.4) !important;
+}
+
+/* Letter reveal - opacity + blur transition */
+@keyframes letter-slice-reveal {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+  60% {
+    opacity: 0.7;
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.letter-slice {
+  animation: letter-slice-reveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Slash line fade out */
+@keyframes slash-fade-out {
+  0% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+.slash-fade {
+  animation: slash-fade-out 0.3s ease-out forwards;
+}
+
+/* ===== KANJI FADE IN ===== */
+@keyframes kanji-fade-parallax {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+  100% {
+    opacity: 0.08;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kanji-ghost {
+  animation: kanji-fade-parallax 2.5s ease-out 0.3s both;
+}
+
+/* ===== FADE UP FOR SECTIONS ===== */
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ===== WORD BY WORD ANIMATION ===== */
+@keyframes word-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.word-animated {
+  animation: word-appear 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ===== CARD HOVER EFFECTS ===== */
+.restaurant-card, .dish-card {
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+  border-radius: 24px;
+}
+
+.restaurant-card:hover, .dish-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 0 1px rgba(196, 149, 106, 0.4), 0 20px 40px rgba(196, 149, 106, 0.15);
+  border-color: var(--accent);
+}
+
+/* ===== GREEN BOTTOM BORDER SLIDE ===== */
+.border-slide {
+  position: relative;
+  overflow: hidden;
+}
+
+.border-slide::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #C4956A;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.border-slide:hover::after {
+  width: 100%;
+}
+
+/* ===== THIN ACCENT LINE ===== */
+.accent-line {
+  width: 40px;
+  height: 1px;
+  background: #C4956A;
+}
+
+/* ===== SECTION DIVIDER ===== */
+.section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #C4956A 50%, transparent);
+}
+
+.section-divider .diamond {
+  color: #C4956A;
+  font-size: 10px;
+  padding: 0 12px;
+}
+
+/* ===== REDUCED MOTION ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== BUTTON STYLES ===== */
+.btn-primary {
+  border-radius: 24px;
+  padding: 12px 28px;
+  background: #C4956A;
+  color: #F8F4EF;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #B4855A;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(196, 149, 106, 0.3);
+}
+
+.btn-outline {
+  border-radius: 24px;
+  padding: 12px 28px;
+  border: 1px solid #C4956A;
+  color: #C4956A;
+  background: transparent;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background: #C4956A;
+  color: #F8F4EF;
+  transform: translateY(-2px);
+}
