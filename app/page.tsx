@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { MapPin, Clock, Users, Award, Calendar, Phone, Mail, Instagram, ChevronRight, Star } from 'lucide-react';
@@ -216,107 +216,40 @@ function AnimatedQuote({ text, className = '' }: { text: string; className?: str
   );
 }
 
-// Katana Slash Letter Animation \u2014 cut + shockwave aftereffect
-type LetterPhase = 'hidden' | 'joined' | 'drifted' | 'settled';
-
-function KatanaSlashTitle({ text }: { text: string }) {
-  const [phases, setPhases] = useState<LetterPhase[]>(Array(text.length).fill('hidden'));
-  const [slashPos, setSlashPos] = useState(-15);
-  const [showSlash, setShowSlash] = useState(false);
-  const letters = text.split('');
-  const totalDuration = 200 + letters.length * 90;
-
-  const setPhase = (i: number, phase: LetterPhase) => {
-    setPhases(prev => { const n = [...prev]; n[i] = phase; return n; });
-  };
+function HeroTitle({ text }: { text: string }) {
+  const [revealedCount, setRevealedCount] = useState(0);
 
   useEffect(() => {
-    const start = setTimeout(() => {
-      setShowSlash(true);
-      const t0 = Date.now();
-      const revealed = new Set<number>();
-
-      const tick = () => {
-        const elapsed = Date.now() - t0;
-        const progress = Math.min(elapsed / totalDuration, 1);
-        setSlashPos(-15 + progress * 130);
-
-        const revealIdx = Math.floor(progress * letters.length);
-        for (let i = 0; i <= revealIdx && i < letters.length; i++) {
-          if (!revealed.has(i)) {
-            revealed.add(i);
-            // Phase 1: halves join
-            setPhase(i, 'joined');
-            // Phase 2: drift apart (impact shockwave)
-            setTimeout(() => setPhase(i, 'drifted'), 80);
-            // Phase 3: settle back
-            setTimeout(() => setPhase(i, 'settled'), 280);
-          }
-        }
-
-        if (progress < 1) requestAnimationFrame(tick);
-        else setTimeout(() => setShowSlash(false), 300);
-      };
-      requestAnimationFrame(tick);
-    }, 250);
-    return () => clearTimeout(start);
-  }, []);
-
-  const base: React.CSSProperties = {
-    fontSize: 'inherit', fontWeight: 'inherit', fontFamily: 'inherit',
-    letterSpacing: 'inherit', lineHeight: 'inherit',
-    display: 'block', whiteSpace: 'nowrap',
-  };
-
-  const getTopStyle = (phase: LetterPhase): React.CSSProperties => ({
-    ...base,
-    clipPath: 'polygon(-10% 0%, 110% 0%, 115% 57%, -15% 57%)',
-    opacity: phase === 'hidden' ? 0 : phase === 'drifted' ? 0.65 : 1,
-    filter: phase === 'drifted' ? 'blur(2px)' : 'blur(0)',
-    transform: phase === 'hidden' ? 'translateY(-16px)' : phase === 'drifted' ? 'translateY(-10px) skewY(-1deg)' : 'translateY(0)',
-    transition: phase === 'drifted'
-      ? 'transform 0.15s ease-out, opacity 0.1s ease, filter 0.15s ease'
-      : 'transform 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease, filter 0.3s ease',
-    textShadow: phase === 'settled' ? '0 0 20px rgba(196,149,106,0.3)' : 'none',
-  });
-
-  const getBottomStyle = (phase: LetterPhase): React.CSSProperties => ({
-    ...base,
-    clipPath: 'polygon(-15% 57%, 115% 57%, 110% 100%, -10% 100%)',
-    position: 'absolute', top: 0, left: 0,
-    opacity: phase === 'hidden' ? 0 : phase === 'drifted' ? 0.65 : 1,
-    filter: phase === 'drifted' ? 'blur(2px)' : 'blur(0)',
-    transform: phase === 'hidden' ? 'translateY(16px)' : phase === 'drifted' ? 'translateY(10px) skewY(1deg)' : 'translateY(0)',
-    transition: phase === 'drifted'
-      ? 'transform 0.15s ease-out, opacity 0.1s ease, filter 0.15s ease'
-      : 'transform 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease, filter 0.3s ease',
-    textShadow: phase === 'settled' ? '0 0 20px rgba(196,149,106,0.3)' : 'none',
-  });
+    text.split('').forEach((_, i) => {
+      setTimeout(() => setRevealedCount(i + 1), 650 + i * 110);
+    });
+  }, [text]);
 
   return (
-    <div className="relative inline-flex items-center select-none" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
-      {/* Katana slash line */}
-      {showSlash && (
-        <div aria-hidden style={{
-          position: 'absolute', left: `${slashPos}%`, top: '50%',
-          transform: 'rotate(-12deg) translateY(-50%)',
-          width: '18%', height: '3px',
-          background: 'linear-gradient(90deg, transparent 0%, #C4956A 25%, #fff 50%, #C4956A 75%, transparent 100%)',
-          boxShadow: '0 0 24px rgba(196,149,106,1), 0 0 60px rgba(196,149,106,0.5)',
-          zIndex: 20, pointerEvents: 'none',
-        }} />
-      )}
-
-      {letters.map((letter, i) => {
-        const phase = phases[i];
-        return (
-          <div key={i} style={{ position: 'relative', display: 'inline-block' }}>
-            <span style={getTopStyle(phase)}>{letter}</span>
-            <span aria-hidden style={getBottomStyle(phase)}>{letter}</span>
-          </div>
-        );
-      })}
-    </div>
+    <span>
+      {text.split('').map((letter, i) => (
+        <span
+          key={i}
+          style={{
+            display: 'inline-block',
+            overflow: 'hidden',
+            verticalAlign: 'bottom',
+            paddingBottom: '0.06em',
+            marginBottom: '-0.06em',
+          }}
+        >
+          <span
+            style={{
+              display: 'inline-block',
+              transform: revealedCount > i ? 'translateY(0)' : 'translateY(115%)',
+              transition: 'transform 0.75s cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+          >
+            {letter}
+          </span>
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -325,6 +258,7 @@ const kanjiDecorators = ['料理', '鴨', '抹茶', '刺身'];
 export default function Page() {
   const [scrolled, setScrolled] = useState(false);
   const [sakuraHover, setSakuraHover] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('ВСЕ');
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -369,14 +303,37 @@ export default function Page() {
       desc: 'Дикий голубой тунец, икра тобико, цитрус юдзу, хрустящий нори, соус понзу. Подаётся на льду.',
       kanji: '刺身',
       badge: 'Рекомендуем',
-      tags: ['морепродукты', 'без глютена'],
+      tags: ['Морепродукты', 'Без глютена'],
+      category: 'СУШИ',
+      image: 'https://picsum.photos/seed/tuna-tartare-yuzu/600/400',
+    },
+    {
+      name: 'Роллы с лобстером-темпура',
+      price: '3 600 ₽',
+      desc: 'Лобстер темпура, авокадо, огурец, икра летучей рыбы, острый юдзу-майонез. 8 штук.',
+      kanji: '龍',
+      badge: 'Хит',
+      tags: ['Морепродукты', 'Глютен'],
+      category: 'СУШИ',
+      image: 'https://picsum.photos/seed/lobster-roll-tempura/600/400',
+    },
+    {
+      name: 'Сашими ассорти',
+      price: '4 100 ₽',
+      desc: 'Тунец, лосось, гребешок, хамачи, осьминог. 15 кусков, подача на каменном плато.',
+      kanji: '盛',
+      tags: ['Морепродукты', 'Без глютена'],
+      category: 'СУШИ',
+      image: 'https://picsum.photos/seed/sashimi-platter-stone/600/400',
     },
     {
       name: 'Том Ям с морепродуктами',
       price: '1 900 ₽',
       desc: 'Тигровые креветки, мидии, кальмар, кокосовое молоко, галангал, лемонграсс, листья кафрского лайма.',
       kanji: '汁',
-      tags: ['морепродукты', 'острое'],
+      tags: ['Морепродукты', 'Острое'],
+      category: 'ГОРЯЧЕЕ',
+      image: 'https://picsum.photos/seed/tom-yam-coconut-thai/600/400',
     },
     {
       name: 'Утка по-пекински 24 часа',
@@ -384,16 +341,59 @@ export default function Page() {
       desc: 'Утка маринуется 24 часа, запекается до хрустящей корочки. Подаётся с хойсином, огурцом и блинчиками маньтоу.',
       kanji: '鴨',
       badge: 'Хит',
-      tags: ['глютен'],
+      tags: ['Глютен'],
+      category: 'ГОРЯЧЕЕ',
+      image: 'https://picsum.photos/seed/peking-duck-crispy-beijing/600/400',
+    },
+    {
+      name: 'Вагю на гриле бинчотан',
+      price: '6 800 ₽',
+      desc: 'Мраморная говядина А5, маринад мисо-терияки, острый дайкон, листья шисо, соль мальдон.',
+      kanji: '牛',
+      tags: ['Без глютена'],
+      category: 'ГОРЯЧЕЕ',
+      image: 'https://picsum.photos/seed/wagyu-binchotan-miso/600/400',
+    },
+    {
+      name: 'Дим-сам ассорти',
+      price: '1 400 ₽',
+      desc: 'Шумай с гребешком, харгао с креветкой, поджаренные гёдза с курицей. 6 штук на бамбуковом пароваре.',
+      kanji: '餃',
+      tags: ['Глютен', 'Морепродукты'],
+      category: 'ЗАКУСКИ',
+      image: 'https://picsum.photos/seed/dim-sum-bamboo-steamer/600/400',
+    },
+    {
+      name: 'Мисо-суп с тофу',
+      price: '680 ₽',
+      desc: 'Мисо из соевых бобов, нежный тофу, водоросли вакамэ, зелёный лук, хрустящий нори.',
+      kanji: '味',
+      tags: ['Веганское'],
+      category: 'ЗАКУСКИ',
+      image: 'https://picsum.photos/seed/miso-soup-tofu-wakame/600/400',
     },
     {
       name: 'Матча крем-брюле',
       price: '980 ₽',
       desc: 'Матча церемониального класса из Удзи, ваниль Мадагаскар, карамельная корочка, мороженое юдзу.',
       kanji: '抹茶',
-      tags: ['без глютена', 'вегетарианское'],
+      tags: ['Без глютена', 'Вегетарианское'],
+      category: 'ДЕСЕРТЫ',
+      image: 'https://picsum.photos/seed/matcha-creme-brulee-uji/600/400',
+    },
+    {
+      name: 'Паннакотта с личи',
+      price: '780 ₽',
+      desc: 'Кокосовая паннакотта, свежий личи, гель из розовой воды, лепестки сакуры, мусс из манго.',
+      kanji: '白',
+      tags: ['Без глютена', 'Вегетарианское'],
+      category: 'ДЕСЕРТЫ',
+      image: 'https://picsum.photos/seed/panna-cotta-lychee-sakura/600/400',
     },
   ];
+
+  const menuCategories = ['ВСЕ', 'СУШИ', 'ГОРЯЧЕЕ', 'ЗАКУСКИ', 'ДЕСЕРТЫ'];
+  const filteredDishes = activeCategory === 'ВСЕ' ? dishes : dishes.filter(d => d.category === activeCategory);
 
   const reviews = [
     {
@@ -414,20 +414,23 @@ export default function Page() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F4EF] text-[#1A1714]">
+    <div className="min-h-screen bg-[#0A0705] text-[#F8F4EF]">
       {/* Navbar */}
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? 'bg-[#F8F4EF]/90 backdrop-blur-md border-b border-[#EDE8E0]'
+            ? 'bg-[#0A0705]/90 backdrop-blur-md border-b border-[#2A2218]'
             : 'bg-transparent'
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-12 py-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span
-              className="text-2xl font-light tracking-[0.15em] font-cormorant"
-              style={{ fontFamily: 'var(--font-cormorant), serif' }}
+              className="text-2xl font-light tracking-[0.15em] transition-colors duration-500"
+              style={{
+                fontFamily: 'var(--font-cormorant), serif',
+                color: '#F8F4EF',
+              }}
             >
               MIZUNA
             </span>
@@ -441,13 +444,25 @@ export default function Page() {
             />
           </div>
           <div className="hidden md:flex items-center gap-12">
-            <a href="#restaurants" className="text-sm text-[#1A1714]/60 hover:text-[#C4956A] transition-colors cursor-pointer tracking-wide">
+            <a
+              href="#restaurants"
+              className="text-sm transition-colors duration-500 cursor-pointer tracking-wide hover:text-[#C4956A]"
+              style={{ color: 'rgba(248,244,239,0.6)' }}
+            >
               Рестораны
             </a>
-            <a href="#menu" className="text-sm text-[#1A1714]/60 hover:text-[#C4956A] transition-colors cursor-pointer tracking-wide">
+            <a
+              href="#menu"
+              className="text-sm transition-colors duration-500 cursor-pointer tracking-wide hover:text-[#C4956A]"
+              style={{ color: 'rgba(248,244,239,0.6)' }}
+            >
               Меню
             </a>
-            <a href="#chef" className="text-sm text-[#1A1714]/60 hover:text-[#C4956A] transition-colors cursor-pointer tracking-wide">
+            <a
+              href="#chef"
+              className="text-sm transition-colors duration-500 cursor-pointer tracking-wide hover:text-[#C4956A]"
+              style={{ color: 'rgba(248,244,239,0.6)' }}
+            >
               Шеф-повар
             </a>
           </div>
@@ -463,9 +478,73 @@ export default function Page() {
       </nav>
 
       {/* Hero Section */}
-      <section className="min-h-screen flex flex-col items-center justify-center relative px-6 overflow-hidden">
-        {/* Floating Sakura Petals */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <section className="min-h-[100dvh] relative overflow-hidden" style={{ background: '#0A0705' }}>
+
+        {/* VIDEO ZONE — right side, large but treated */}
+        <div className="absolute right-0 top-0 bottom-0 w-full lg:w-[62%] overflow-hidden">
+
+          {/* Video: desaturated, darkened — film look */}
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{
+              objectPosition: 'center center',
+              filter: 'brightness(0.65) saturate(0.52) contrast(1.08)',
+            }}
+          >
+            <source src="/hero.mp4" type="video/mp4" />
+          </video>
+
+          {/* Film grain — animated noise to kill the AI look */}
+          <div className="absolute inset-0 hero-film-grain" />
+
+          {/* Warm sepia tint (amber color grade) */}
+          <div
+            className="absolute inset-0"
+            style={{ background: 'rgba(48,22,4,0.26)', mixBlendMode: 'multiply' }}
+          />
+
+          {/* Left edge: video bleeds into the dark background */}
+          <div
+            className="absolute inset-y-0 left-0"
+            style={{
+              width: '52%',
+              background: 'linear-gradient(to right, #0A0705 0%, rgba(10,7,5,0.9) 28%, rgba(10,7,5,0.5) 58%, rgba(10,7,5,0.08) 85%, transparent 100%)',
+            }}
+          />
+
+          {/* Corner vignette — natural photographic edge-darkening */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: 'radial-gradient(ellipse 85% 80% at 68% 44%, transparent 28%, rgba(10,7,5,0.48) 100%)',
+            }}
+          />
+
+          {/* Bottom vignette */}
+          <div
+            className="absolute bottom-0 left-0 right-0"
+            style={{
+              height: '50%',
+              background: 'linear-gradient(to bottom, transparent 0%, rgba(10,7,5,0.45) 55%, #0A0705 100%)',
+            }}
+          />
+        </div>
+
+        {/* Bottom fade — dark to cream page */}
+        <div
+          className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none"
+          style={{
+            height: '200px',
+            background: 'linear-gradient(to bottom, transparent 0%, rgba(10,7,5,0.3) 60%, #0A0705 100%)',
+          }}
+        />
+
+        {/* Sakura petals */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
           <SakuraPetal size={44} className="petal-1 absolute left-[8%] top-0" />
           <SakuraPetal size={32} className="petal-2 absolute left-[22%] top-0" />
           <SakuraPetal size={52} className="petal-3 absolute right-[15%] top-0" />
@@ -475,60 +554,85 @@ export default function Page() {
           <SakuraPetal size={24} className="petal-7 absolute left-[60%] top-0" />
         </div>
 
-        {/* Ghost kanji background */}
-        <div
-          className="absolute text-[280px] md:text-[400px] font-light select-none pointer-events-none kanji-ghost"
-          style={{
-            fontFamily: 'var(--font-cormorant), serif',
-            color: '#C4956A',
-          }}
-        >
-          美食
-        </div>
+        {/* LEFT: Content */}
+        <div className="relative z-10 flex flex-col justify-between min-h-[100dvh] pt-36 pb-20 px-8 md:px-14 lg:px-20 w-full lg:w-[54%]">
 
-        <div className="text-center max-w-5xl relative z-10">
-          <p className="text-[#C4956A] text-xs tracking-[0.4em] mb-8 uppercase">
+          {/* Ghost kanji */}
+          <div
+            className="absolute bottom-[8%] left-0 select-none pointer-events-none kanji-ghost leading-none"
+            style={{
+              fontFamily: 'var(--font-cormorant), serif',
+              color: '#F8F4EF',
+              fontSize: 'clamp(200px, 28vw, 400px)',
+            }}
+          >
+            美
+          </div>
+
+          {/* Tagline */}
+          <p className="hero-tagline text-[#C4956A] text-[11px] tracking-[0.4em] uppercase font-light">
             Паназиатская кухня · Москва
           </p>
 
-          <div className="flex items-center justify-center gap-4 mb-6">
+          {/* Title + divider + subtitle */}
+          <div>
             <h1
-              className="text-[100px] md:text-[140px] lg:text-[180px] font-light leading-none tracking-wider"
-              style={{ fontFamily: 'var(--font-cormorant), serif' }}
+              className="font-light leading-[0.88] tracking-[0.04em] whitespace-nowrap"
+              style={{
+                fontFamily: 'var(--font-cormorant), serif',
+                fontSize: 'clamp(64px, 8.5vw, 140px)',
+                color: '#F8F4EF',
+              }}
             >
-              <KatanaSlashTitle text="MIZUNA" />
+              <HeroTitle text="MIZUNA" />
             </h1>
-            <SakuraIcon
-              size={40}
-              className={`text-[#C4956A] cursor-pointer transition-all hover:text-[#D4A57A] ${
-                sakuraHover ? 'sakura-fast' : 'sakura-slow'
-              }`}
-              onMouseEnter={() => setSakuraHover(true)}
-              onMouseLeave={() => setSakuraHover(false)}
-            />
+
+            <div className="mt-7 mb-8 flex items-center gap-4">
+              <div className="hero-rule" />
+              <SakuraIcon
+                size={17}
+                className={`text-[#C4956A] flex-shrink-0 cursor-pointer hover:text-[#D4A57A] transition-colors ${
+                  sakuraHover ? 'sakura-fast' : 'sakura-slow'
+                }`}
+                onMouseEnter={() => setSakuraHover(true)}
+                onMouseLeave={() => setSakuraHover(false)}
+              />
+            </div>
+
+            <p
+              className="hero-subtitle font-light leading-[1.75] max-w-[300px]"
+              style={{
+                fontFamily: 'var(--font-cormorant), serif',
+                fontSize: 'clamp(17px, 1.4vw, 22px)',
+                color: 'rgba(248, 244, 239, 0.55)',
+              }}
+            >
+              Японская точность.<br />
+              Тайская смелость.<br />
+              Китайская глубина.
+            </p>
           </div>
 
-          <p className="text-lg md:text-xl text-[#1A1714]/60 font-light mb-12 tracking-wide"
-             style={{ fontFamily: 'var(--font-cormorant), serif' }}>
-            Японская точность. Тайская смелость. Китайская глубина.
-          </p>
-
-          <a
-            href="https://t.me/xapsu"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline inline-flex items-center gap-2"
-          >
-            Забронировать столик
-            <ChevronRight size={16} />
-          </a>
+          {/* CTA */}
+          <div className="hero-cta flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <a
+              href="https://t.me/xapsu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary inline-flex items-center gap-2"
+            >
+              Забронировать столик
+              <ChevronRight size={16} />
+            </a>
+            <span
+              className="text-[11px] tracking-[0.2em] uppercase"
+              style={{ color: 'rgba(248,244,239,0.25)' }}
+            >
+              3 ресторана в Москве
+            </span>
+          </div>
         </div>
 
-        {/* Scroll indicator */}
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3">
-          <span className="text-xs tracking-[0.2em] text-[#1A1714]/30">SCROLL</span>
-          <div className="w-px h-10 bg-gradient-to-b from-[#C4956A]/40 to-transparent" />
-        </div>
       </section>
 
       {/* Philosophy Section */}
@@ -540,7 +644,7 @@ export default function Page() {
             <div className="grid md:grid-cols-2 gap-16 md:gap-24 items-center">
               <div>
                 <blockquote
-                  className="text-3xl md:text-4xl lg:text-5xl font-light italic leading-tight text-[#1A1714]/90"
+                  className="text-3xl md:text-4xl lg:text-5xl font-light italic leading-tight text-[#F8F4EF]/90"
                   style={{ fontFamily: 'var(--font-cormorant), serif' }}
                 >
                   <AnimatedQuote text="&ldquo;Каждое блюдо — это диалог между традициями и современностью.&rdquo;" />
@@ -551,7 +655,7 @@ export default function Page() {
                   <div className="accent-line" />
                   <BrushStroke />
                 </div>
-                <p className="text-base md:text-lg text-[#1A1714]/60 leading-relaxed">
+                <p className="text-base md:text-lg text-[#F8F4EF]/60 leading-relaxed">
                   Мы не просто готовим еду — мы создаём опыт. Наши шеф-повара изучили техники трёх кулинарных столиц Азии, чтобы объединить их в гармоничном симбиозе. Японская точность в нарезке, тайская смелость в специях, китайская глубина в техниках — каждый элемент продуман до мелочей.
                 </p>
               </div>
@@ -561,7 +665,7 @@ export default function Page() {
       </section>
 
       {/* Restaurants Section */}
-      <section className="py-32 md:py-40 px-6 border-t border-[#EDE8E0] relative" id="restaurants">
+      <section className="py-32 md:py-40 px-6 border-t border-[#2A2218] relative" id="restaurants">
         <PageNumber num="02" />
         <div className="max-w-7xl mx-auto">
           <FadeSection>
@@ -576,7 +680,7 @@ export default function Page() {
               >
                 Рестораны
               </h2>
-              <p className="text-[#1A1714]/50 max-w-lg">
+              <p className="text-[#F8F4EF]/50 max-w-lg">
                 Три уникальных локации, каждая со своим характером и атмосферой
               </p>
             </div>
@@ -585,7 +689,7 @@ export default function Page() {
           <div className="grid md:grid-cols-3 gap-8">
             {restaurants.map((restaurant, index) => (
               <FadeSection key={restaurant.name} delay={index * 150}>
-                <div className="bg-[#EDE8E0] p-8 restaurant-card border-slide relative overflow-hidden flex flex-col gap-6">
+                <div className="bg-[#181410] p-8 restaurant-card border-slide relative overflow-hidden flex flex-col gap-6">
                   <span
                     className="absolute bottom-4 right-6 text-7xl font-light select-none pointer-events-none"
                     style={{ fontFamily: 'var(--font-cormorant), serif', color: '#C4956A', opacity: 0.06 }}
@@ -596,9 +700,9 @@ export default function Page() {
                     <h3 className="text-2xl font-light mb-3" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
                       {restaurant.name}
                     </h3>
-                    <p className="text-sm text-[#1A1714]/50 leading-relaxed">{restaurant.desc}</p>
+                    <p className="text-sm text-[#F8F4EF]/50 leading-relaxed">{restaurant.desc}</p>
                   </div>
-                  <div className="space-y-3 text-sm text-[#1A1714]/60 relative z-10">
+                  <div className="space-y-3 text-sm text-[#F8F4EF]/60 relative z-10">
                     <div className="flex items-start gap-3">
                       <MapPin size={15} className="text-[#C4956A] mt-0.5 flex-shrink-0" />
                       <span>{restaurant.address}</span>
@@ -626,11 +730,11 @@ export default function Page() {
       </section>
 
       {/* Menu Section */}
-      <section className="py-32 md:py-40 px-6 bg-[#EDE8E0]/50 relative" id="menu">
+      <section className="py-32 md:py-40 px-6 bg-[#0D0B08] relative" id="menu">
         <PageNumber num="03" />
         <div className="max-w-7xl mx-auto">
           <FadeSection>
-            <div className="mb-16">
+            <div className="mb-12">
               <div className="flex items-center gap-4 mb-6">
                 <div className="accent-line" />
                 <BrushStroke />
@@ -641,42 +745,101 @@ export default function Page() {
               >
                 Меню
               </h2>
-              <p className="text-[#1A1714]/50 max-w-lg">
+              <p className="text-[#F8F4EF]/50 max-w-lg">
                 Фирменные блюда от наших шеф-поваров
               </p>
             </div>
+
+            {/* Category filter tabs */}
+            <div className="flex flex-wrap gap-2 mb-12">
+              {menuCategories.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className="text-[10px] tracking-[0.25em] uppercase px-5 py-2.5 transition-all duration-300 cursor-pointer"
+                  style={{
+                    border: '1px solid',
+                    borderRadius: '2px',
+                    borderColor: activeCategory === cat ? '#C4956A' : '#D5CFC5',
+                    background: activeCategory === cat ? '#C4956A' : 'transparent',
+                    color: activeCategory === cat ? '#F8F4EF' : 'rgba(248,244,239,0.4)',
+                  }}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </FadeSection>
 
-          <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
-            {dishes.map((dish, index) => (
-              <FadeSection key={dish.name} delay={index * 150}>
-                <div className="bg-[#F8F4EF] p-8 dish-card border border-[#EDE8E0] relative overflow-hidden">
-                  <span
-                    className="absolute bottom-2 right-4 text-6xl font-light select-none pointer-events-none"
-                    style={{ fontFamily: 'var(--font-cormorant), serif', color: '#C4956A', opacity: 0.06 }}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            {filteredDishes.map((dish, index) => (
+              <FadeSection key={dish.name} delay={index * 80}>
+                <div className="dish-card bg-[#181410] border border-[#2A2218] overflow-hidden group flex flex-col">
+
+                  {/* Kanji header — visual identity of the dish */}
+                  <div
+                    className="relative flex items-center justify-center overflow-hidden"
+                    style={{
+                      height: '130px',
+                      background: 'linear-gradient(135deg, #1A1410 0%, #231B13 100%)',
+                    }}
                   >
-                    {dish.kanji}
-                  </span>
-                  <div className="relative z-10">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-medium" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
-                          {dish.name}
-                        </h3>
-                        {dish.badge && (
-                          <span className="text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#C4956A]/15 text-[#C4956A] font-medium">
-                            {dish.badge}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[#C4956A] font-medium whitespace-nowrap ml-4 text-lg" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
+                    {/* Large kanji — main visual */}
+                    <span
+                      className="select-none pointer-events-none leading-none transition-transform duration-500 group-hover:scale-110"
+                      style={{
+                        fontFamily: 'var(--font-cormorant), serif',
+                        fontSize: 'clamp(72px, 7vw, 100px)',
+                        color: '#C4956A',
+                        opacity: 0.55,
+                      }}
+                    >
+                      {dish.kanji}
+                    </span>
+
+                    {/* Badge */}
+                    {dish.badge && (
+                      <span
+                        className="absolute top-3 left-3 text-[10px] tracking-wider uppercase px-2.5 py-1 bg-[#C4956A] text-[#F8F4EF] font-medium"
+                        style={{ borderRadius: '2px' }}
+                      >
+                        {dish.badge}
+                      </span>
+                    )}
+
+                    {/* Category label */}
+                    <span
+                      className="absolute bottom-3 right-3 text-[9px] tracking-[0.25em] uppercase"
+                      style={{ color: 'rgba(248,244,239,0.25)' }}
+                    >
+                      {dish.category}
+                    </span>
+                  </div>
+
+                  {/* Card body */}
+                  <div className="p-5 flex flex-col gap-3 flex-1">
+                    <div className="flex justify-between items-start gap-3">
+                      <h3
+                        className="text-lg font-light leading-tight"
+                        style={{ fontFamily: 'var(--font-cormorant), serif' }}
+                      >
+                        {dish.name}
+                      </h3>
+                      <span
+                        className="text-[#C4956A] font-light whitespace-nowrap text-base flex-shrink-0"
+                        style={{ fontFamily: 'var(--font-cormorant), serif' }}
+                      >
                         {dish.price}
                       </span>
                     </div>
-                    <p className="text-sm text-[#1A1714]/50 leading-relaxed mb-4">{dish.desc}</p>
-                    <div className="flex gap-2 flex-wrap">
+                    <p className="text-xs text-[#F8F4EF]/45 leading-relaxed flex-1">{dish.desc}</p>
+                    <div className="flex gap-1.5 flex-wrap pt-1">
                       {dish.tags.map(tag => (
-                        <span key={tag} className="text-[10px] tracking-wide uppercase px-2 py-1 rounded-full border border-[#EDE8E0] text-[#1A1714]/30">
+                        <span
+                          key={tag}
+                          className="text-[9px] tracking-wide uppercase px-2 py-0.5 border border-[#3A3228] text-[#F8F4EF]/30"
+                          style={{ borderRadius: '2px' }}
+                        >
                           {tag}
                         </span>
                       ))}
@@ -688,7 +851,7 @@ export default function Page() {
           </div>
 
           <FadeSection delay={600}>
-            <div className="mt-16 text-center">
+            <div className="mt-14 text-center">
               <a
                 href="https://t.me/xapsu"
                 target="_blank"
@@ -709,7 +872,7 @@ export default function Page() {
         <div className="max-w-7xl mx-auto">
           <FadeSection>
             <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
-              <div className="aspect-square flex items-center justify-center relative bg-[#EDE8E0] rounded-3xl">
+              <div className="aspect-square flex items-center justify-center relative bg-[#181410] rounded-3xl">
                 <span
                   className="text-[120px] md:text-[180px] font-light select-none"
                   style={{
@@ -720,7 +883,7 @@ export default function Page() {
                 >
                   料理人
                 </span>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#F8F4EF] via-transparent to-transparent rounded-3xl" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0705] via-transparent to-transparent rounded-3xl" />
               </div>
               <div>
                 <div className="flex items-center gap-4 mb-6">
@@ -734,14 +897,14 @@ export default function Page() {
                 >
                   Хидэки Мацумото
                 </h2>
-                <p className="text-lg text-[#1A1714]/70 mb-8" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
+                <p className="text-lg text-[#F8F4EF]/70 mb-8" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
                   Бренд-шеф MIZUNA
                 </p>
-                <p className="text-[#1A1714]/60 leading-relaxed mb-10">
+                <p className="text-[#F8F4EF]/60 leading-relaxed mb-10">
                   Обучался в Токио под руководством мастера суши Кендзиро Окамото. После 12 лет работы в Японии и Таиланде открыл MIZUNA в Москве. Его философия — сохранять подлинность азиатских техник, адаптируя их к лучшим российским продуктам.
                 </p>
 
-                <blockquote className="border-l-2 border-[#C4956A] pl-5 mb-10 italic text-[#1A1714]/50 text-lg leading-relaxed" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
+                <blockquote className="border-l-2 border-[#C4956A] pl-5 mb-10 italic text-[#F8F4EF]/50 text-lg leading-relaxed" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
                   «Я готовлю не рецепты — я воссоздаю воспоминания о том, как пахнет утро в Токио и вечер в Бангкоке.»
                 </blockquote>
 
@@ -751,15 +914,15 @@ export default function Page() {
                     { place: 'Nahm', city: 'Бангкок', years: '2014–2017' },
                     { place: 'MIZUNA', city: 'Москва', years: '2017 — н.в.' },
                   ].map(item => (
-                    <div key={item.place} className="bg-[#EDE8E0] rounded-2xl p-4 text-center">
+                    <div key={item.place} className="bg-[#181410] rounded-2xl p-4 text-center">
                       <div className="text-base font-medium mb-1" style={{ fontFamily: 'var(--font-cormorant), serif' }}>{item.place}</div>
                       <div className="text-xs text-[#C4956A] mb-1">{item.city}</div>
-                      <div className="text-xs text-[#1A1714]/40">{item.years}</div>
+                      <div className="text-xs text-[#F8F4EF]/40">{item.years}</div>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex items-center gap-6 text-[#1A1714]/40 text-sm">
+                <div className="flex items-center gap-6 text-[#F8F4EF]/40 text-sm">
                   <div className="flex items-center gap-2">
                     <Award size={18} className="text-[#C4956A]" />
                     <span>Мишлен 2024</span>
@@ -776,7 +939,7 @@ export default function Page() {
       </section>
 
       {/* Reviews Section */}
-      <section className="py-32 md:py-40 px-6 bg-[#EDE8E0]/40 border-t border-[#EDE8E0]">
+      <section className="py-32 md:py-40 px-6 bg-[#0D0B08] border-t border-[#2A2218]">
         <div className="max-w-7xl mx-auto">
           <FadeSection>
             <div className="mb-16">
@@ -787,22 +950,22 @@ export default function Page() {
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-light mb-4" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
                 Отзывы гостей
               </h2>
-              <p className="text-[#1A1714]/50">Что говорят те, кто уже побывал у нас</p>
+              <p className="text-[#F8F4EF]/50">Что говорят те, кто уже побывал у нас</p>
             </div>
           </FadeSection>
           <div className="grid md:grid-cols-3 gap-8">
             {reviews.map((review, index) => (
               <FadeSection key={review.name} delay={index * 150}>
-                <div className="bg-[#F8F4EF] p-8 rounded-3xl border border-[#EDE8E0] flex flex-col gap-5">
+                <div className="bg-[#181410] p-8 rounded-3xl border border-[#2A2218] flex flex-col gap-5">
                   <div className="flex gap-1">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={14} className="text-[#C4956A]" fill="#C4956A" />
                     ))}
                   </div>
-                  <p className="text-[#1A1714]/65 leading-relaxed text-sm flex-1">«{review.text}»</p>
-                  <div className="border-t border-[#EDE8E0] pt-4 flex justify-between items-center">
+                  <p className="text-[#F8F4EF]/65 leading-relaxed text-sm flex-1">«{review.text}»</p>
+                  <div className="border-t border-[#2A2218] pt-4 flex justify-between items-center">
                     <span className="font-medium text-sm">{review.name}</span>
-                    <span className="text-xs text-[#1A1714]/35">{review.date}</span>
+                    <span className="text-xs text-[#F8F4EF]/35">{review.date}</span>
                   </div>
                 </div>
               </FadeSection>
@@ -867,7 +1030,7 @@ export default function Page() {
             >
               Забронируйте столик
             </h2>
-            <p className="text-lg md:text-xl text-[#1A1714]/60 mb-12" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
+            <p className="text-lg md:text-xl text-[#F8F4EF]/60 mb-12" style={{ fontFamily: 'var(--font-cormorant), serif' }}>
               Откройте для себя вкус настоящей Азии в сердце Москвы
             </p>
             <a
@@ -884,7 +1047,7 @@ export default function Page() {
       </section>
 
       {/* Footer */}
-      <footer className="py-20 px-6 border-t border-[#EDE8E0]">
+      <footer className="py-20 px-6 border-t border-[#2A2218]">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-16">
             <div className="col-span-2 md:col-span-1">
@@ -897,14 +1060,14 @@ export default function Page() {
                 </span>
                 <SakuraIcon size={20} className="text-[#C4956A] sakura-slow" />
               </div>
-              <p className="text-sm text-[#1A1714]/50 leading-relaxed">
+              <p className="text-sm text-[#F8F4EF]/50 leading-relaxed">
                 Премиальная паназиатская кухня в Москве. Япония, Таиланд и Китай на одной тарелке.
               </p>
             </div>
 
             <div>
-              <h4 className="text-xs tracking-wider mb-6 text-[#1A1714]/40 uppercase">Навигация</h4>
-              <ul className="space-y-3 text-sm text-[#1A1714]/60">
+              <h4 className="text-xs tracking-wider mb-6 text-[#F8F4EF]/40 uppercase">Навигация</h4>
+              <ul className="space-y-3 text-sm text-[#F8F4EF]/60">
                 <li><a href="#philosophy" className="hover:text-[#C4956A] transition-colors cursor-pointer">Философия</a></li>
                 <li><a href="#restaurants" className="hover:text-[#C4956A] transition-colors cursor-pointer">Рестораны</a></li>
                 <li><a href="#menu" className="hover:text-[#C4956A] transition-colors cursor-pointer">Меню</a></li>
@@ -913,8 +1076,8 @@ export default function Page() {
             </div>
 
             <div>
-              <h4 className="text-xs tracking-wider mb-6 text-[#1A1714]/40 uppercase">Контакты</h4>
-              <ul className="space-y-3 text-sm text-[#1A1714]/60">
+              <h4 className="text-xs tracking-wider mb-6 text-[#F8F4EF]/40 uppercase">Контакты</h4>
+              <ul className="space-y-3 text-sm text-[#F8F4EF]/60">
                 <li className="flex items-center gap-2">
                   <Phone size={14} className="text-[#C4956A]" />
                   <a href="tel:+749512345678" className="hover:text-[#C4956A] transition-colors cursor-pointer">+7 (495) 123-45-67</a>
@@ -931,8 +1094,8 @@ export default function Page() {
             </div>
 
             <div>
-              <h4 className="text-xs tracking-wider mb-6 text-[#1A1714]/40 uppercase">Рестораны</h4>
-              <ul className="space-y-3 text-sm text-[#1A1714]/60">
+              <h4 className="text-xs tracking-wider mb-6 text-[#F8F4EF]/40 uppercase">Рестораны</h4>
+              <ul className="space-y-3 text-sm text-[#F8F4EF]/60">
                 <li>Патриаршие</li>
                 <li>Москва-Сити</li>
                 <li>Барвиха</li>
@@ -940,7 +1103,7 @@ export default function Page() {
             </div>
           </div>
 
-          <div className="mt-16 pt-8 border-t border-[#EDE8E0] flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#1A1714]/40">
+          <div className="mt-16 pt-8 border-t border-[#2A2218] flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#F8F4EF]/40">
             <p>2024 MIZUNA. Все права защищены.</p>
             <div className="flex gap-8">
               <a href="#" className="hover:text-[#C4956A] transition-colors cursor-pointer">Политика конфиденциальности</a>
@@ -952,3 +1115,4 @@ export default function Page() {
     </div>
   );
 }
+

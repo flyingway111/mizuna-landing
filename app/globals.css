@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --background: #F8F4EF;
-  --card: #EDE8E0;
-  --text: #1A1714;
+  --background: #0A0705;
+  --card: #181410;
+  --text: #F8F4EF;
   --accent: #C4956A;
   --accent-light: #D4A57A;
   --accent-glow: rgba(196, 149, 106, 0.3);
@@ -18,8 +18,8 @@
   }
 
   html, body {
-    background-color: #F8F4EF;
-    color: #1A1714;
+    background-color: #0A0705;
+    color: #F8F4EF;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
@@ -171,6 +171,100 @@
 
 .slash-fade {
   animation: slash-fade-out 0.3s ease-out forwards;
+}
+
+/* ===== HERO REDESIGN — entrance animations ===== */
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-tagline {
+  animation: hero-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+.hero-subtitle {
+  animation: hero-enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.8s both;
+}
+
+.hero-cta {
+  animation: hero-enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) 2.1s both;
+}
+
+@keyframes hero-rule-draw {
+  from { width: 0; opacity: 0; }
+  to   { width: 140px; opacity: 1; }
+}
+
+.hero-rule {
+  height: 1px;
+  background: linear-gradient(to right, #C4956A, rgba(196, 149, 106, 0));
+  animation: hero-rule-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.55s both;
+  width: 0;
+}
+
+@keyframes hero-image-enter {
+  from { opacity: 0; transform: translateX(36px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.hero-image-panel {
+  animation: hero-image-enter 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+@keyframes kanji-image-fade {
+  0%   { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 0.14; transform: translateY(0); }
+}
+
+.kanji-ghost-image {
+  animation: kanji-image-fade 2.5s ease-out 1.8s both;
+}
+
+/* ===== FILM GRAIN (masks AI-generated look) ===== */
+@keyframes hero-grain-shift {
+  0%   { background-position: 0% 0%; }
+  20%  { background-position: -12% -8%; }
+  40%  { background-position: 9% 18%; }
+  60%  { background-position: -6% 14%; }
+  80%  { background-position: 18% -4%; }
+  100% { background-position: 0% 0%; }
+}
+
+.hero-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  animation: hero-grain-shift 0.22s steps(1) infinite;
+  pointer-events: none;
+}
+
+/* ===== HERO VIDEO PANEL ===== */
+@keyframes hero-video-reveal {
+  from {
+    clip-path: inset(0 100% 0 0 round 20px);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0% 0 0 round 20px);
+    opacity: 1;
+  }
+}
+
+.hero-video-panel {
+  animation: hero-video-reveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+@keyframes scan-line-sweep {
+  0%   { top: -2px; opacity: 0; }
+  4%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.hero-scan-line {
+  animation: scan-line-sweep 5.5s linear 2.8s infinite;
 }
 
 /* ===== KANJI FADE IN ===== */
